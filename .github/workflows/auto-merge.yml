@@ -1,0 +1,46 @@
+name: Auto-merge
+
+on:
+  pull_request:
+    branches: [main]
+    types: [labeled, unlabeled, ready_for_review, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]' &&
+      (github.event.label.name == 'auto-merge' ||
+       ((github.event.action == 'ready_for_review' || github.event.action == 'reopened') &&
+        contains(github.event.pull_request.labels.*.name, 'auto-merge')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: auto-merge-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Sync auto-merge with the current label
+        shell: bash
+        run: |
+          set -euo pipefail
+          pr=$(gh pr view "$PR_NUMBER" --json state,baseRefName,isDraft,labels,autoMergeRequest)
+          if ! jq -e '.state == "OPEN" and .baseRefName == "main"' <<< "$pr" >/dev/null; then
+            exit 0
+          fi
+
+          if jq -e 'any(.labels[]; .name == "auto-merge")' <<< "$pr" >/dev/null; then
+            if jq -e '.isDraft == false and .autoMergeRequest == null' <<< "$pr" >/dev/null; then
+              gh pr merge "$PR_NUMBER" --auto --squash --match-head-commit "$HEAD_SHA"
+            fi
+          elif jq -e '.autoMergeRequest != null' <<< "$pr" >/dev/null; then
+            gh pr merge "$PR_NUMBER" --disable-auto
+          fi
