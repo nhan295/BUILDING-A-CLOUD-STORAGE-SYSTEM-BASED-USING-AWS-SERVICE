@@ -1,4 +1,3 @@
-const { SWIFT_URL } = require('../config/swiftConfig');
 const axios = require('axios');
 const { logActivity } = require("./activityLogger.js");
 
@@ -17,14 +16,14 @@ const getObject = async (req, res) => {
 
     //  Lấy danh sách object cơ bản
     const listResponse = await axios.get(
-      `${SWIFT_URL}/AUTH_${projectId}/${containerName}?format=json`,
+      `/AUTH_${projectId}/${containerName}?format=json`,
       { headers: { "X-Auth-Token": token } }
     );
 
     // Duyệt qua từng object và gọi HEAD để lấy metadata
     const objects = await Promise.all(
       listResponse.data.map(async (obj) => {
-        const objectUrl = `${SWIFT_URL}/AUTH_${projectId}/${containerName}/${obj.name}`;
+        const objectUrl = `/AUTH_${projectId}/${containerName}/${obj.name}`;
 
 
         try {
@@ -91,7 +90,7 @@ const newObject = async (req, res) => {
 
     for (const file of files) {
       const objectName = file.originalname;
-      const objectUrl = `${SWIFT_URL}/AUTH_${projectId}/${containerName}/${encodeURIComponent(objectName)}`;
+      const objectUrl = `/AUTH_${projectId}/${containerName}/${encodeURIComponent(objectName)}`;
 
       // check if exists
       try {
@@ -180,7 +179,7 @@ const delObject = async (req, res) => {
     }
 
     // Encode to avoid fake 404
-    const url = `${SWIFT_URL}/AUTH_${encodeURIComponent(projectId)}/${encodeURIComponent(containerName)}/${encodeURIComponent(objectName)}`;
+    const url = `/AUTH_${encodeURIComponent(projectId)}/${encodeURIComponent(containerName)}/${encodeURIComponent(objectName)}`;
     console.log('Deleting object at URL:', url);
 
     await axios.delete(url, {
@@ -198,7 +197,6 @@ const delObject = async (req, res) => {
     console.log('Container:', req.params.container);
     console.log('Object:', req.params.object);
     console.log('Project ID:', req.project.id);
-    console.log('Token:', req.token);
 
     if (error.response?.status === 404) {
       return res.status(404).json({
@@ -220,7 +218,7 @@ const downloadObject = async(req,res)=>{
     const token = req.token; 
     const projectId = req.project.id; 
 
-    const url = `${SWIFT_URL}/AUTH_${projectId}/${container}/${object}`;
+    const url = `/AUTH_${projectId}/${container}/${object}`;
 
     const response = await axios.get(url, {
       headers: { 'X-Auth-Token': token },
@@ -269,7 +267,7 @@ const moveObject = async (req, res) => {
     const finalDestObject = destObject || srcObject;
 
     // CHECK file đích có tồn tại không
-    const checkUrl = `${SWIFT_URL}/AUTH_${projectId}/${destContainer}/${encodeURIComponent(finalDestObject)}`;
+    const checkUrl = `/AUTH_${projectId}/${destContainer}/${encodeURIComponent(finalDestObject)}`;
     
     try {
       await axios.head(checkUrl, { 
@@ -297,7 +295,7 @@ const moveObject = async (req, res) => {
     }
 
     // COPY
-    const copyUrl = `${SWIFT_URL}/AUTH_${projectId}/${srcContainer}/${encodeURIComponent(srcObject)}`;
+    const copyUrl = `/AUTH_${projectId}/${srcContainer}/${encodeURIComponent(srcObject)}`;
     
     await axios({
       method: "COPY",
@@ -309,7 +307,7 @@ const moveObject = async (req, res) => {
     });
 
     // DELETE source
-    const deleteUrl = `${SWIFT_URL}/AUTH_${projectId}/${srcContainer}/${encodeURIComponent(srcObject)}`;
+    const deleteUrl = `/AUTH_${projectId}/${srcContainer}/${encodeURIComponent(srcObject)}`;
     await axios.delete(deleteUrl, { 
       headers: { "X-Auth-Token": token } 
     });

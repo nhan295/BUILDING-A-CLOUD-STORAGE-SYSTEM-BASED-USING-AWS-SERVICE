@@ -1,6 +1,5 @@
 const axios = require('axios');
-const { KEYSTONE_URL } = require('../config/swiftConfig');
-const AUTH_URL = `${KEYSTONE_URL}/auth/tokens`;
+const AUTH_URL = `/auth/tokens`;
 
 const validateToken = async (req, res, next) => {
   try {

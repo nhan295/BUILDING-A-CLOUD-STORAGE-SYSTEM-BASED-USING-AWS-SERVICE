@@ -2,6 +2,9 @@
 .env
 .env.*
 !.env.example
+!.env.aws.example
+.aws/
+.npmrc
 *.pem
 *.key
 
@@ -17,4 +20,4 @@ crash.log
 crash.*.log
 
 # Codex MCP credentials
-.codex/config.toml
+.codex/

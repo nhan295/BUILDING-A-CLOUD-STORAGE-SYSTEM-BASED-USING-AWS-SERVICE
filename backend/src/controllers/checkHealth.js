@@ -1,12 +1,11 @@
 const axios = require("axios");
-const { SWIFT_URL } = require("../config/swiftConfig");
 
 const checkClusterHealth = async (req, res) => {
   try {
     const { token, project } = req;
-    const storageUrl = `${SWIFT_URL}/AUTH_${project.id}`;
+    const storageUrl = `/AUTH_${project.id}`;
 
-    const proxyUrl = `${SWIFT_URL.replace(/\/v1$/, "")}/healthcheck`;
+    const proxyUrl = `/healthcheck`;
     const proxyHealth = await axios.get(proxyUrl, { timeout: 5000 });
 
     const statsResponse = await axios.head(storageUrl, {
@@ -46,10 +45,10 @@ const checkClusterHealth = async (req, res) => {
 const getClusterOverview = async (req, res) => {
   try {
     const { token, project } = req;
-    const storageUrl = `${SWIFT_URL}/AUTH_${project.id}`;
+    const storageUrl = `/AUTH_${project.id}`;
 
     // Proxy check
-    const proxyUrl = `${SWIFT_URL.replace(/\/v1$/, "")}/healthcheck`;
+    const proxyUrl = `/healthcheck`;
     const proxyHealth = await axios
       .get(proxyUrl, { timeout: 3000 })
       .then(() => "online")

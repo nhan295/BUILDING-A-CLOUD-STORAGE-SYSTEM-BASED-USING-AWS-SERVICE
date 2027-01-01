@@ -1,4 +1,3 @@
-const { SWIFT_URL, KEYSTONE_URL } = require('../config/swiftConfig');
 const axios = require('axios')
 
 const getUsers = async(req,res)=>{
@@ -6,13 +5,13 @@ const getUsers = async(req,res)=>{
     const token = req.headers['x-auth-token'];
 
     // get all users
-    const usersRes = await axios.get(`${KEYSTONE_URL}/users`, {
+    const usersRes = await axios.get(`/users`, {
       headers: { 'X-Auth-Token': token },
     });
     const users = usersRes.data.users;
 
     //  Lấy danh sách roles để map ID -> name
-    const rolesRes = await axios.get(`${KEYSTONE_URL}/roles`, {
+    const rolesRes = await axios.get(`/roles`, {
       headers: { 'X-Auth-Token': token },
     });
     const rolesMap = {};
@@ -25,7 +24,7 @@ const getUsers = async(req,res)=>{
       users.map(async (user) => {
         try {
           //  Lấy các project mà user này thuộc về
-          const projectRes = await axios.get(`${KEYSTONE_URL}/projects?user_id=${user.id}`, {
+          const projectRes = await axios.get(`/projects?user_id=${user.id}`, {
             headers: { 'X-Auth-Token': token },
           });
 
@@ -34,7 +33,7 @@ const getUsers = async(req,res)=>{
             projectRes.data.projects.map(async (project) => {
               try {
                 const roleAssignRes = await axios.get(
-                  `${KEYSTONE_URL}/role_assignments?user.id=${user.id}&scope.project.id=${project.id}`,
+                  `/role_assignments?user.id=${user.id}&scope.project.id=${project.id}`,
                   { headers: { 'X-Auth-Token': token } }
                 );
 
@@ -101,7 +100,7 @@ const createUser = async(req,res)=>{
     const { username, password, domain_id = 'default' } = req.body;
 
     const response = await axios.post(
-      `${KEYSTONE_URL}/users`,
+      `/users`,
       {
         user: {
           name: username,
@@ -139,7 +138,7 @@ const deleteUser = async(req,res)=>{
     const token = req.headers['x-auth-token'];
     const  user_id  = req.params.userId;
 
-    await axios.delete(`${KEYSTONE_URL}/users/${user_id}`, {
+    await axios.delete(`/users/${user_id}`, {
       headers: { 'X-Auth-Token': token },
     });
 
@@ -171,7 +170,7 @@ const assignUserToProject = async (req, res) => {
     }
 
     // Get role ID
-    const rolesRes = await axios.get(`${KEYSTONE_URL}/roles`, {
+    const rolesRes = await axios.get(`/roles`, {
       headers: { 'X-Auth-Token': token },
     });
 
@@ -185,7 +184,7 @@ const assignUserToProject = async (req, res) => {
 
     // Check existing roles
     const assignedRolesRes = await axios.get(
-      `${KEYSTONE_URL}/projects/${project_id}/users/${user_id}/roles`,
+      `/projects/${project_id}/users/${user_id}/roles`,
       { headers: { 'X-Auth-Token': token } }
     );
 
@@ -210,7 +209,7 @@ const assignUserToProject = async (req, res) => {
 
     // Assign role mới
     await axios.put(
-      `${KEYSTONE_URL}/projects/${project_id}/users/${user_id}/roles/${role.id}`,
+      `/projects/${project_id}/users/${user_id}/roles/${role.id}`,
       null,
       { headers: { 'X-Auth-Token': token } }
     );
@@ -252,7 +251,7 @@ const removeUserFromProject = async(req,res)=>{
 
     // Lấy role duy nhất của user trong project
     const rolesRes = await axios.get(
-      `${KEYSTONE_URL}/projects/${projectId}/users/${userId}/roles`,
+      `/projects/${projectId}/users/${userId}/roles`,
       {
         headers: { "X-Auth-Token": token },
       }
@@ -270,7 +269,7 @@ const removeUserFromProject = async(req,res)=>{
     const roleId = roles[0].id;
 
     await axios.delete(
-      `${KEYSTONE_URL}/projects/${projectId}/users/${userId}/roles/${roleId}`,
+      `/projects/${projectId}/users/${userId}/roles/${roleId}`,
       {
         headers: { "X-Auth-Token": token },
       }
@@ -297,4 +296,3 @@ module.exports = {
     assignUserToProject,
     removeUserFromProject
 }
-

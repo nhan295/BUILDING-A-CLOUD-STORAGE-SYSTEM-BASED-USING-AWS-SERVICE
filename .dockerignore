@@ -1,0 +1,15 @@
+**/.git
+**/.codex
+**/.tasks
+**/.aws
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/.npmrc
+**/node_modules
+**/dist
+**/logs
+**/*.log
+**/*.tfstate*
+**/*.tfvars*

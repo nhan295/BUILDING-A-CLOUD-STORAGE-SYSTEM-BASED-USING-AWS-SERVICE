@@ -1,5 +1,4 @@
 const axios = require('axios');
-const { KEYSTONE_URL } = require('../config/swiftConfig');
 
 const getProjectUsers = async (req, res) => {
   try {
@@ -21,7 +20,7 @@ const getProjectUsers = async (req, res) => {
     }
 
     // Lấy role assignments của project
-    const keystoneUrl = `${KEYSTONE_URL}/role_assignments?scope.project.id=${projectId}&include_names=True`;
+    const keystoneUrl = `/role_assignments?scope.project.id=${projectId}&include_names=True`;
     console.log('Calling Keystone API:', keystoneUrl);
     
     const response = await axios.get(keystoneUrl, {
