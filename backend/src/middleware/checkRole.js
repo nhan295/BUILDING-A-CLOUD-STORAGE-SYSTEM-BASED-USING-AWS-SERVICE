@@ -1,5 +1,4 @@
 const axios = require('axios');
-const { KEYSTONE_URL } = require('../config/swiftConfig');
 
 /**
  * Middleware kiểm tra token và quyền role từ Keystone
@@ -14,7 +13,7 @@ function authorizeRole(allowedRoles = []) {
 
     try {
       // Gọi Keystone để xác thực token
-      const response = await axios.get(`${KEYSTONE_URL}/v3/auth/tokens`, {
+      const response = await axios.get(`/v3/auth/tokens`, {
         headers: {
           'X-Auth-Token': token,
           'X-Subject-Token': token,

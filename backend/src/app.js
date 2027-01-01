@@ -22,6 +22,14 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
+// Remove each prefix when its replacement service and authorization are ready.
+app.use([
+    '/api/auth', '/api/users', '/api/containers', '/api/object',
+    '/api/account', '/api/projects', '/api/activity', '/api/check',
+], (req, res) => {
+    res.status(503).json({ success: false, message: 'Service unavailable during migration' });
+});
+
 authRoutes.setup(app);
 userRoutes.setup(app);
 containerRoutes.setup(app);

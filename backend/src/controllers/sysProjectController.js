@@ -1,4 +1,3 @@
-const { SWIFT_URL, KEYSTONE_URL } = require('../config/swiftConfig');
 const axios = require('axios')
 
 const getProject = async (req, res) => {
@@ -6,7 +5,7 @@ const getProject = async (req, res) => {
     const token = req.headers['x-auth-token'];
 
     // Lấy danh sách project
-    const projectRes = await axios.get(`${KEYSTONE_URL}/projects`, {
+    const projectRes = await axios.get(`/projects`, {
       headers: { 'X-Auth-Token': token },
     });
 
@@ -21,7 +20,7 @@ const getProject = async (req, res) => {
         try {
           // Gọi Keystone API để đếm user trong project
           const userRes = await axios.get(
-            `${KEYSTONE_URL}/role_assignments?scope.project.id=${project.id}&include_names=True`,
+            `/role_assignments?scope.project.id=${project.id}&include_names=True`,
             { headers: { 'X-Auth-Token': token } }
           );
 
@@ -43,7 +42,7 @@ const getProject = async (req, res) => {
 
         // Lấy quota của project trong Swift
         try {
-          const swiftGet = await axios.get(`${SWIFT_URL}/AUTH_${project.id}`, {
+          const swiftGet = await axios.get(`/AUTH_${project.id}`, {
             headers: { 'X-Auth-Token': token },
             validateStatus: (s) => true,
           });
@@ -65,14 +64,14 @@ const getProject = async (req, res) => {
             // Nếu bytes_used = 0 thì tự tính lại
             if (bytesUsed === 0) {
               try {
-                const contRes = await axios.get(`${SWIFT_URL}/AUTH_${project.id}?format=json`, {
+                const contRes = await axios.get(`/AUTH_${project.id}?format=json`, {
                   headers: { 'X-Auth-Token': token },
                 });
                 const containers = contRes.data || [];
                 let totalBytes = 0;
 
                 for (const c of containers) {
-                  const head = await axios.head(`${SWIFT_URL}/AUTH_${project.id}/${c.name}`, {
+                  const head = await axios.head(`/AUTH_${project.id}/${c.name}`, {
                     headers: { 'X-Auth-Token': token },
                   });
                   // Cộng dồn bytes_used của từng container
@@ -157,7 +156,7 @@ const createProject = async (req, res) => {
 
     // Check if project already exists
     try {
-      const existingProjectsRes = await axios.get(`${KEYSTONE_URL}/projects`, {
+      const existingProjectsRes = await axios.get(`/projects`, {
         headers: { 'X-Auth-Token': token },
       });
 
@@ -187,7 +186,7 @@ const createProject = async (req, res) => {
       },
     };
 
-    const createRes = await axios.post(`${KEYSTONE_URL}/projects`, payload, {
+    const createRes = await axios.post(`/projects`, payload, {
       headers: {
         'X-Auth-Token': token,
         'Content-Type': 'application/json',
@@ -206,7 +205,7 @@ const createProject = async (req, res) => {
         'X-Account-Meta-Quota-Bytes': quota_bytes.toString(),
       };
 
-      await axios.post(`${SWIFT_URL}/AUTH_${projectId}`, null, { headers });
+      await axios.post(`/AUTH_${projectId}`, null, { headers });
 
       console.log(`Assigned quota ${quota_bytes} bytes for project ${projectId}`);
     }
@@ -266,7 +265,7 @@ const deleteProject = async(req,res)=>{
                 message: 'Missing project name'
             })
         }
-        await axios.delete(`${KEYSTONE_URL}/projects/${projectId}`,{
+        await axios.delete(`/projects/${projectId}`,{
             headers:{ 'X-Auth-Token': token}
         });
         return res.status(200).json({
@@ -309,7 +308,7 @@ const setProjectQuota = async (req, res) => {
     };
 
     // use POST to update metadata Swift's account
-    await axios.post(`${SWIFT_URL}/AUTH_${projectId}`, null, { headers });
+    await axios.post(`/AUTH_${projectId}`, null, { headers });
 
     return res.status(200).json({
       success: true,

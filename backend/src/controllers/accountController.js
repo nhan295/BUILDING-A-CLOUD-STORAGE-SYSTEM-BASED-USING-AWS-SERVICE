@@ -1,8 +1,5 @@
-const { SWIFT_URL } = require('../config/swiftConfig');
 const axios = require('axios')
 const fs = require('fs');
-
-const LOG_PATH = '/var/log/swift/proxy-access.log';
 
 // Lấy dung lượng của project (theo account tương ứng)
 const getAccountSize = async (req, res) => {
@@ -18,7 +15,7 @@ const getAccountSize = async (req, res) => {
     }
 
     // Gọi Swift API để lấy thông tin account (project)
-    const response = await axios.get(`${SWIFT_URL}/AUTH_${projectId}`, {
+    const response = await axios.get(`/AUTH_${projectId}`, {
       headers: { 'X-Auth-Token': token },
     });
 
@@ -57,9 +54,10 @@ const getAccountSize = async (req, res) => {
 const getAccountLogs = async(req,res)=>{
    try {
     const projectId = req.project?.id;
-    console.log('=== DEBUG: Incoming getAccountLogs ===');
-    console.log('Project ID:', projectId);
-    console.log('Log path:', LOG_PATH);
+    const logPath = req.app.locals.accountLogPath;
+    if (!logPath) {
+      return res.status(503).json({ success: false, message: 'Account logs unavailable' });
+    }
 
     if (!projectId) {
       console.warn('Missing project_id in request');
@@ -67,17 +65,14 @@ const getAccountLogs = async(req,res)=>{
     }
 
     // Kiểm tra file log tồn tại
-    const logExists = fs.existsSync(LOG_PATH);
-    console.log('DEBUG: checking log exists?', logExists);
+    const logExists = fs.existsSync(logPath);
 
     if (!logExists) {
       return res.status(404).json({ success: false, message: 'Log file not found' });
     }
 
     // Đọc nội dung log
-    console.log('DEBUG: Reading log file...');
-    const data = fs.readFileSync(LOG_PATH, 'utf8');
-    console.log('DEBUG: Log file size (bytes):', Buffer.byteLength(data, 'utf8'));
+    const data = fs.readFileSync(logPath, 'utf8');
 
     // Lọc dòng log theo project
     const lines = data
@@ -85,7 +80,6 @@ const getAccountLogs = async(req,res)=>{
       .filter(line => line.includes(`AUTH_${projectId}`))
       .slice(-100);
 
-    console.log(`DEBUG: Found ${lines.length} lines for project AUTH_${projectId}`);
 
     // Regex Swift log
     const regex = /\b(PUT|DELETE|GET|POST|HEAD)\b\s+(\/v1\/AUTH_[^ ]+)\s+HTTP\/1\.\d\s+(\d+)\s.*?\s([A-Za-z0-9\._-]+)?/;
@@ -104,7 +98,6 @@ const getAccountLogs = async(req,res)=>{
       return { line: index + 1, raw: line };
     });
 
-    console.log('DEBUG: Returning', formatted.length, 'formatted log entries');
 
     return res.status(200).json({
       success: true,

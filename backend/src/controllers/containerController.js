@@ -1,4 +1,3 @@
-const { SWIFT_URL } = require('../config/swiftConfig');
 const { logActivity } = require("./activityLogger.js");
 const axios = require('axios');
 const JSZip = require('jszip');
@@ -9,7 +8,7 @@ const getContainers = async (req, res) => {
     const projectId = req.project.id;
     const token = req.token;
 
-    const response = await axios.get(`${SWIFT_URL}/AUTH_${projectId}?format=json`, {
+    const response = await axios.get(`/AUTH_${projectId}?format=json`, {
       headers: { 'X-Auth-Token': token },
     });
 
@@ -20,7 +19,7 @@ const getContainers = async (req, res) => {
       containers.map(async (container) => {
         try {
           const headRes = await axios.head(
-            `${SWIFT_URL}/AUTH_${projectId}/${container.name}`,
+            `/AUTH_${projectId}/${container.name}`,
             {
               headers: { 'X-Auth-Token': token },
             }
@@ -65,7 +64,7 @@ const delContainer = async (req, res) => {
 
     // get list of objects in the container
     const listRes = await axios.get(
-      `${SWIFT_URL}/AUTH_${projectId}/${containerName}?format=json`,
+      `/AUTH_${projectId}/${containerName}?format=json`,
       { headers: { "X-Auth-Token": token } }
     );
 
@@ -75,14 +74,14 @@ const delContainer = async (req, res) => {
     if (objects.length > 0) {
       for (const obj of objects) {
         await axios.delete(
-          `${SWIFT_URL}/AUTH_${projectId}/${containerName}/${encodeURIComponent(obj.name)}`,
+          `/AUTH_${projectId}/${containerName}/${encodeURIComponent(obj.name)}`,
           { headers: { "X-Auth-Token": token } }
         );
       }
     }
 
     // after all objects are deleted, delete the container
-    await axios.delete(`${SWIFT_URL}/AUTH_${projectId}/${containerName}`, {
+    await axios.delete(`/AUTH_${projectId}/${containerName}`, {
       headers: { "X-Auth-Token": token },
     });
 
@@ -140,7 +139,7 @@ const createContainer = async (req, res) => {
     // Check if container already exists
     try {
       await axios.head(
-        `${SWIFT_URL}/AUTH_${projectId}/${containerName}`,
+        `/AUTH_${projectId}/${containerName}`,
         {
           headers: { 'X-Auth-Token': token },
         }
@@ -161,7 +160,7 @@ const createContainer = async (req, res) => {
 
     // Create container
     await axios.put(
-      `${SWIFT_URL}/AUTH_${projectId}/${containerName}`,
+      `/AUTH_${projectId}/${containerName}`,
       null,
       {
         headers: { 'X-Auth-Token': token },
@@ -208,14 +207,14 @@ const downloadContainer = async(req,res)=>{
 
   try {
     // retrieve the list of objects in the container 
-    const listRes = await axios.get(`${SWIFT_URL}/AUTH_${projectId}/${containerName}?format=json`, {
+    const listRes = await axios.get(`/AUTH_${projectId}/${containerName}?format=json`, {
       headers: { 'X-Auth-Token': token }
     });
 
     const zip = new JSZip();
     //Download each object individually as binary data
     for (const obj of listRes.data) {
-      const fileRes = await axios.get(`${SWIFT_URL}/AUTH_${projectId}/${containerName}/${obj.name}`, {
+      const fileRes = await axios.get(`/AUTH_${projectId}/${containerName}/${obj.name}`, {
         headers: { 'X-Auth-Token': token },
         responseType: 'arraybuffer'
       });

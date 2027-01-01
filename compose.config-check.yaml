@@ -1,0 +1,11 @@
+# Validate sample environments only. No application build or database startup.
+services:
+  frontend:
+    image: node:20-alpine
+    env_file: ./frontend/.env.example
+  backend:
+    image: node:20-alpine
+    env_file: ./backend/.env.example
+  db:
+    image: postgres:16-alpine
+    env_file: ./postgres/.env.example

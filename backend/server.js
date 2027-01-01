@@ -5,7 +5,6 @@ const port =  process.env.PORT || 5001;
 app.listen(port,()=>{
     console.log(`Server is running on http://localhost:${port}.`);
     console.log(`📡 Environment: ${process.env.NODE_ENV || "development"}`);
-    console.log(`🔐 Keystone URL: ${process.env.KEYSTONE_URL}`);
 });
 
 // Handle graceful shutdown
